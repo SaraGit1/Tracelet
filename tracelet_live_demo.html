@@ -1,0 +1,367 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.shell{display:grid;grid-template-columns:1fr 340px;grid-template-rows:auto 1fr auto;gap:0;min-height:580px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;background:var(--color-background-primary)}
+.topbar{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary)}
+.logo{font-size:15px;font-weight:500;color:var(--color-text-primary);letter-spacing:-.3px}
+.logo span{color:#1D9E75}
+.pill{font-size:11px;padding:2px 8px;border-radius:20px;background:#E1F5EE;color:#0F6E56;border:0.5px solid #5DCAA5}
+.pill.red{background:#FCEBEB;color:#A32D2D;border-color:#F09595}
+.spacer{flex:1}
+.badge-ts{font-size:11px;color:var(--color-text-tertiary)}
+
+.wards{padding:14px;display:flex;flex-direction:column;gap:8px;overflow-y:auto}
+.ward-card{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 12px;cursor:pointer;transition:border-color .15s,background .15s;position:relative}
+.ward-card:hover{border-color:var(--color-border-secondary);background:var(--color-background-secondary)}
+.ward-card.active{border-color:#1D9E75;background:#E1F5EE}
+.ward-card.anomaly{border-color:#E24B4A;background:#FCEBEB}
+.ward-name{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.ward-count{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.ward-dots{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px;min-height:10px}
+.dot{width:10px;height:10px;border-radius:50%;background:#1D9E75;transition:all .3s}
+.dot.anomaly{background:#E24B4A}
+.dot.new{animation:pop .4s ease}
+@keyframes pop{0%{transform:scale(0)}60%{transform:scale(1.4)}100%{transform:scale(1)}}
+
+.sidebar{border-left:0.5px solid var(--color-border-tertiary);display:flex;flex-direction:column}
+.sidebar-section{padding:12px 14px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.section-label{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+
+.search-wrap{display:flex;gap:6px}
+.search-wrap input{flex:1;font-size:13px;padding:6px 10px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary)}
+.search-wrap input:focus{outline:none;border-color:#1D9E75}
+.search-wrap button{padding:6px 10px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);cursor:pointer;font-size:12px}
+.search-wrap button:hover{background:var(--color-background-secondary)}
+.search-result{margin-top:8px;font-size:12px;padding:8px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary);min-height:36px;color:var(--color-text-secondary);line-height:1.5}
+.search-result .match-name{font-weight:500;color:var(--color-text-primary)}
+.search-result .match-ward{color:#0F6E56;font-weight:500}
+.search-result .no-match{color:var(--color-text-tertiary)}
+
+.rfid-panel{flex:1;overflow-y:auto;padding:12px 14px}
+.rfid-row{font-size:12px;display:flex;align-items:flex-start;gap:8px;padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-secondary)}
+.rfid-row:last-child{border-bottom:none}
+.rfid-ts{color:var(--color-text-tertiary);min-width:46px;font-size:11px;font-family:var(--font-mono)}
+.rfid-badge{padding:1px 6px;border-radius:10px;font-size:10px;font-weight:500}
+.rfid-badge.ok{background:#E1F5EE;color:#0F6E56}
+.rfid-badge.bad{background:#FAECE7;color:#993C1D}
+.rfid-badge.ugly{background:#FCEBEB;color:#A32D2D}
+.rfid-text{flex:1;line-height:1.4;color:var(--color-text-primary)}
+
+.gbu-controls{padding:12px 14px;border-top:0.5px solid var(--color-border-tertiary);display:flex;flex-direction:column;gap:6px}
+.gbu-row{display:flex;gap:6px}
+.gbu-btn{flex:1;padding:7px 4px;font-size:12px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-primary);cursor:pointer;color:var(--color-text-primary);transition:background .12s}
+.gbu-btn:hover{background:var(--color-background-secondary)}
+.gbu-btn.g{border-color:#5DCAA5;color:#0F6E56}
+.gbu-btn.g:hover{background:#E1F5EE}
+.gbu-btn.b{border-color:#FAC775;color:#854F0B}
+.gbu-btn.b:hover{background:#FAEEDA}
+.gbu-btn.u{border-color:#F09595;color:#A32D2D}
+.gbu-btn.u:hover{background:#FCEBEB}
+
+.stats-row{grid-column:1/-1;display:flex;gap:0;border-top:0.5px solid var(--color-border-tertiary)}
+.stat{flex:1;padding:8px 12px;text-align:center;border-right:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary)}
+.stat:last-child{border-right:none}
+.stat-n{font-size:18px;font-weight:500;color:var(--color-text-primary)}
+.stat-l{font-size:10px;color:var(--color-text-secondary);margin-top:1px}
+.stat-n.red{color:#A32D2D}
+.stat-n.green{color:#0F6E56}
+</style>
+
+<h2 class="sr-only">Tracelet live demo – RFID patient tracking across hospital wards</h2>
+
+<div class="shell" id="shell">
+  <div class="topbar">
+    <span class="logo">Trace<span>let</span></span>
+    <span class="pill" id="status-pill">● live</span>
+    <span class="badge-ts" id="clock"></span>
+    <span class="spacer"></span>
+    <span style="font-size:11px;color:var(--color-text-tertiary)">רמב"ם – Rambam Hospital</span>
+  </div>
+
+  <div class="wards" id="wards"></div>
+
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="section-label">AI search</div>
+      <div class="search-wrap">
+        <input id="q" type="text" placeholder="e.g. where is david cohen…" />
+        <button id="search-btn"><i class="ti ti-search" aria-hidden="true"></i></button>
+      </div>
+      <div class="search-result" id="search-result"><span class="no-match">Type a name, bracelet ID, or ward…</span></div>
+    </div>
+
+    <div class="sidebar-section" style="flex:1;overflow:hidden;display:flex;flex-direction:column">
+      <div class="section-label">RFID event log</div>
+      <div class="rfid-panel" id="rfid-log"></div>
+    </div>
+
+    <div class="gbu-controls">
+      <div class="section-label" style="margin-bottom:2px">Simulate RFID event</div>
+      <div class="gbu-row">
+        <button class="gbu-btn g" onclick="fireGood()">✅ Good</button>
+        <button class="gbu-btn b" onclick="fireBad()">⚠ Bad</button>
+        <button class="gbu-btn u" onclick="fireUgly()">🚨 Ugly</button>
+      </div>
+      <div class="gbu-row">
+        <button class="gbu-btn" style="flex:none;width:100%;font-size:11px" onclick="resetAll()"><i class="ti ti-refresh" aria-hidden="true"></i> reset all patients</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat"><div class="stat-n green" id="s-patients">0</div><div class="stat-l">patients tracked</div></div>
+    <div class="stat"><div class="stat-n" id="s-events">0</div><div class="stat-l">RFID events</div></div>
+    <div class="stat"><div class="stat-n red" id="s-alerts">0</div><div class="stat-l">GBU alerts</div></div>
+    <div class="stat"><div class="stat-n" id="s-wards">9</div><div class="stat-l">wards online</div></div>
+  </div>
+</div>
+
+<script>
+const WARDS = [
+  "מיון טראומה","דימות CT","מיון ילדים","חדרי ניתוח",
+  "טיפול נמרץ","אורתופדיה","פנימית","מרפאות חוץ","עמדת משפחות"
+];
+const READER_MAP = {
+  "Reader_Trauma_Entrance":"מיון טראומה","Reader_CT_Imaging":"דימות CT",
+  "Reader_Pediatric_ER":"מיון ילדים","Reader_OR_Suite":"חדרי ניתוח",
+  "Reader_ICU":"טיפול נמרץ","Reader_Orthopedics":"אורתופדיה",
+  "Reader_Internal_Medicine":"פנימית","Reader_Outpatient_Clinics":"מרפאות חוץ",
+  "Reader_Family_Station":"עמדת משפחות"
+};
+const ADJACENCY = {
+  "מיון טראומה":["דימות CT","חדרי ניתוח","טיפול נמרץ","עמדת משפחות"],
+  "דימות CT":["מיון טראומה","מיון ילדים","חדרי ניתוח"],
+  "מיון ילדים":["דימות CT","עמדת משפחות"],
+  "חדרי ניתוח":["מיון טראומה","דימות CT","טיפול נמרץ","אורתופדיה"],
+  "טיפול נמרץ":["מיון טראומה","חדרי ניתוח","פנימית"],
+  "אורתופדיה":["חדרי ניתוח","פנימית","מרפאות חוץ"],
+  "פנימית":["טיפול נמרץ","אורתופדיה","מרפאות חוץ"],
+  "מרפאות חוץ":["אורתופדיה","פנימית","עמדת משפחות"],
+  "עמדת משפחות":["מיון טראומה","מיון ילדים","מרפאות חוץ"]
+};
+
+const NAMES = ["David Cohen","Noa Levi","Yael Mor","Amos Navon","Sara Gold",
+               "Ron Shapiro","Maya Katz","Eli Peretz","Tamar Ben-David","Ilan Mizrahi"];
+const SAMPLE_QUERIES = [
+  "where is david cohen","find noa levi","who is in trauma","מי נמצא ב-CT",
+  "patient ron shapiro","bracelet RFID-004","find sara gold","ICU patients"
+];
+
+let PATIENT_STATE = {};
+let GBU_ALERTS = [];
+let RECENT_EVENTS = {};
+let eventCount = 0;
+let nextId = 1;
+
+function ts() { return Date.now() / 1000; }
+function fmt(t) {
+  const d = new Date(t*1000);
+  return d.getHours().toString().padStart(2,'0')+':'+
+         d.getMinutes().toString().padStart(2,'0')+':'+
+         d.getSeconds().toString().padStart(2,'0');
+}
+function rand(arr) { return arr[Math.floor(Math.random()*arr.length)]; }
+
+function detectUgly(bId, newWard, evTs) {
+  const prev = RECENT_EVENTS[bId];
+  if (!prev) return null;
+  const delta = Math.abs(evTs - prev.timestamp);
+  const adj = ADJACENCY[prev.ward] || [];
+  const nonAdj = !adj.includes(newWard) && prev.ward !== newWard;
+  if (delta === 0 || (nonAdj && delta < 5)) {
+    return {
+      alert_id: 'UGLY-'+bId+'-'+Math.round(evTs),
+      severity: 'UGLY',
+      bracelet_id: bId,
+      description: `Teleportation: '${prev.ward}' → '${newWard}' in ${delta.toFixed(1)}s`,
+      from_ward: prev.ward, to_ward: newWard,
+      delta_seconds: delta, detected_at: ts()
+    };
+  }
+  return null;
+}
+
+function ingestEvent(ev) {
+  const ward = READER_MAP[ev.reader_id];
+  if (!ward) { logEvent('bad', ev.bracelet_id||'?', `Unknown reader: ${ev.reader_id}`); return; }
+  if (!ev.bracelet_id) { logEvent('bad', '?', 'Missing bracelet_id'); return; }
+  const evTs = ev.timestamp || ts();
+  const alert = detectUgly(ev.bracelet_id, ward, evTs);
+  const status = alert ? 'anomaly' : 'active';
+  if (alert) { GBU_ALERTS.push(alert); logEvent('ugly', ev.bracelet_id, alert.description); }
+  const existing = PATIENT_STATE[ev.bracelet_id] || {};
+  PATIENT_STATE[ev.bracelet_id] = {
+    id: ev.patient_id || existing.id || ('P-'+String(nextId++).padStart(4,'0')),
+    name: ev.patient_name || existing.name || 'Anonymous',
+    bracelet_id: ev.bracelet_id,
+    current_ward: ward, timestamp: evTs, status
+  };
+  RECENT_EVENTS[ev.bracelet_id] = { ward, timestamp: evTs };
+  eventCount++;
+  if (!alert) logEvent('ok', ev.bracelet_id, `${PATIENT_STATE[ev.bracelet_id].name} → ${ward}`);
+  render();
+}
+
+function logEvent(type, bId, msg) {
+  const log = document.getElementById('rfid-log');
+  const row = document.createElement('div');
+  row.className = 'rfid-row';
+  const label = type==='ok'?'GOOD':type==='bad'?'BAD':'UGLY';
+  row.innerHTML = `<span class="rfid-ts">${fmt(ts())}</span>
+    <span class="rfid-badge ${type}">${label}</span>
+    <span class="rfid-text">${msg}</span>`;
+  log.prepend(row);
+  while (log.children.length > 40) log.removeChild(log.lastChild);
+}
+
+function render() {
+  const wardEl = document.getElementById('wards');
+  const occupancy = {};
+  WARDS.forEach(w => occupancy[w] = []);
+  Object.values(PATIENT_STATE).forEach(p => {
+    if (occupancy[p.current_ward]) occupancy[p.current_ward].push(p);
+  });
+
+  wardEl.innerHTML = '';
+  WARDS.forEach(w => {
+    const patients = occupancy[w];
+    const hasAnomaly = patients.some(p => p.status === 'anomaly');
+    const card = document.createElement('div');
+    card.className = 'ward-card' + (hasAnomaly ? ' anomaly' : '');
+    card.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="ward-name">${w}</span>
+        <span style="font-size:11px;color:${hasAnomaly?'#A32D2D':'var(--color-text-tertiary)'}">
+          ${hasAnomaly?'🚨 anomaly':''}
+        </span>
+      </div>
+      <div class="ward-count">${patients.length} patient${patients.length!==1?'s':''}</div>
+      <div class="ward-dots">${patients.map(p=>`<div class="dot ${p.status==='anomaly'?'anomaly':''} new" title="${p.name} (${p.bracelet_id})"></div>`).join('')}</div>
+    `;
+    wardEl.appendChild(card);
+  });
+
+  const total = Object.keys(PATIENT_STATE).length;
+  document.getElementById('s-patients').textContent = total;
+  document.getElementById('s-events').textContent = eventCount;
+  document.getElementById('s-alerts').textContent = GBU_ALERTS.length;
+}
+
+function fireGood() {
+  const i = Math.floor(Math.random()*NAMES.length);
+  const bId = 'RFID-'+String(i+1).padStart(3,'0');
+  const readers = Object.keys(READER_MAP);
+  ingestEvent({
+    bracelet_id: bId,
+    reader_id: rand(readers),
+    patient_name: NAMES[i],
+    timestamp: ts()
+  });
+}
+
+function fireBad() {
+  const roll = Math.random();
+  if (roll < 0.5) {
+    logEvent('bad','?','Missing bracelet_id – rejected with 422');
+    eventCount++;
+    document.getElementById('s-events').textContent = eventCount;
+  } else {
+    logEvent('bad','RFID-X','Unknown reader "Reader_Void_9" – rejected with 422');
+    eventCount++;
+    document.getElementById('s-events').textContent = eventCount;
+  }
+}
+
+function fireUgly() {
+  const bId = 'RFID-'+(Math.floor(Math.random()*5)+1).toString().padStart(3,'0');
+  const existing = PATIENT_STATE[bId];
+  const name = existing ? existing.name : rand(NAMES);
+  const allWards = Object.values(READER_MAP);
+  let ward1, ward2;
+  do { ward1 = rand(allWards); ward2 = rand(allWards); }
+  while (ward1 === ward2 || (ADJACENCY[ward1]||[]).includes(ward2));
+  const r1 = Object.keys(READER_MAP).find(k=>READER_MAP[k]===ward1);
+  const r2 = Object.keys(READER_MAP).find(k=>READER_MAP[k]===ward2);
+  const sameTs = ts();
+  ingestEvent({ bracelet_id: bId, reader_id: r1, patient_name: name, timestamp: sameTs });
+  ingestEvent({ bracelet_id: bId, reader_id: r2, patient_name: name, timestamp: sameTs });
+}
+
+function resetAll() {
+  PATIENT_STATE = {};
+  GBU_ALERTS = [];
+  RECENT_EVENTS = {};
+  eventCount = 0;
+  nextId = 1;
+  document.getElementById('rfid-log').innerHTML = '';
+  document.getElementById('search-result').innerHTML = '<span class="no-match">Type a name, bracelet ID, or ward…</span>';
+  render();
+  document.getElementById('status-pill').textContent = '● live';
+  document.getElementById('status-pill').className = 'pill';
+}
+
+function doSearch() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const res = document.getElementById('search-result');
+  if (!q) { res.innerHTML = '<span class="no-match">Enter a search query.</span>'; return; }
+  res.innerHTML = '<span class="no-match">Searching…</span>';
+
+  setTimeout(() => {
+    const patients = Object.values(PATIENT_STATE);
+    if (!patients.length) { res.innerHTML = '<span class="no-match">No patients in system yet.</span>'; return; }
+
+    let best = null, bestScore = 0;
+    patients.forEach(p => {
+      let score = 0;
+      const nameParts = p.name.toLowerCase().split(' ');
+      const qParts = q.split(' ');
+      qParts.forEach(qw => {
+        nameParts.forEach(nw => { if (nw.startsWith(qw)||qw.startsWith(nw)) score += 2; });
+        if (p.bracelet_id.toLowerCase().includes(qw)) score += 3;
+        if (p.id.toLowerCase().includes(qw)) score += 2;
+        if (p.current_ward.toLowerCase().includes(qw)) score += 1;
+        const wardMap = {'trauma':'מיון טראומה','ct':'דימות CT','pediatric':'מיון ילדים',
+          'icu':'טיפול נמרץ','surgery':'חדרי ניתוח','ortho':'אורתופדיה',
+          'internal':'פנימית','clinic':'מרפאות חוץ','family':'עמדת משפחות'};
+        Object.entries(wardMap).forEach(([k,v])=>{ if(q.includes(k)&&p.current_ward===v) score+=3; });
+      });
+      if (score > bestScore) { bestScore = score; best = p; }
+    });
+
+    if (best && bestScore > 0) {
+      res.innerHTML = `<span class="match-name">${best.name}</span><br>
+        Bracelet: <code style="font-size:11px">${best.bracelet_id}</code><br>
+        Ward: <span class="match-ward">${best.current_ward}</span><br>
+        <span style="color:var(--color-text-tertiary);font-size:11px">Last seen ${fmt(best.timestamp)} · status: ${best.status}</span>`;
+    } else {
+      res.innerHTML = `<span class="no-match">No match found for "<em>${q}</em>"</span>`;
+    }
+  }, 320);
+}
+
+document.getElementById('search-btn').addEventListener('click', doSearch);
+document.getElementById('q').addEventListener('keydown', e => { if(e.key==='Enter') doSearch(); });
+
+document.getElementById('q').addEventListener('focus', function() {
+  if (!this.value) this.value = rand(SAMPLE_QUERIES);
+});
+
+setInterval(() => {
+  const d = new Date();
+  document.getElementById('clock').textContent =
+    d.getHours().toString().padStart(2,'0')+':'+
+    d.getMinutes().toString().padStart(2,'0')+':'+
+    d.getSeconds().toString().padStart(2,'0');
+}, 1000);
+
+const AUTO_PATIENTS = [
+  {bracelet_id:'RFID-001',reader_id:'Reader_Trauma_Entrance',patient_name:'David Cohen',patient_id:'P-0001'},
+  {bracelet_id:'RFID-002',reader_id:'Reader_Pediatric_ER',patient_name:'Noa Levi',patient_id:'P-0002'},
+  {bracelet_id:'RFID-003',reader_id:'Reader_CT_Imaging',patient_name:'Yael Mor',patient_id:'P-0003'},
+  {bracelet_id:'RFID-004',reader_id:'Reader_ICU',patient_name:'Amos Navon',patient_id:'P-0004'},
+  {bracelet_id:'RFID-005',reader_id:'Reader_Orthopedics',patient_name:'Sara Gold',patient_id:'P-0005'},
+];
+AUTO_PATIENTS.forEach((p,i) => setTimeout(() => ingestEvent({...p, timestamp: ts()}), i*200));
+render();
+</script>
